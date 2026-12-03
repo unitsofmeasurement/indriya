@@ -326,8 +326,12 @@ public final class RationalNumber extends Number {
 	 * 
 	 * @param that
 	 * @return this / that
+	 * @throws ArithmeticException if {@code that} is zero
 	 */
 	public RationalNumber divide(RationalNumber that) {
+		if (that.signum == 0) {
+			throw new ArithmeticException("Division by zero");
+		}
 		return multiply(that.reciprocal());
 	}
 
@@ -346,8 +350,12 @@ public final class RationalNumber extends Number {
 	 * of {@code this}.
 	 * 
 	 * @return 1/this
+	 * @throws ArithmeticException if this is zero
 	 */
 	public RationalNumber reciprocal() {
+		if (signum == 0) {
+			throw new ArithmeticException("Zero has no reciprocal");
+		}
 		return new RationalNumber(signum, absDivisor, absDividend);
 	}
 

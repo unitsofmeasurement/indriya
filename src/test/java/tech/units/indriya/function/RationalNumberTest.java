@@ -30,6 +30,7 @@
 package tech.units.indriya.function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static tech.units.indriya.NumberAssertions.assertNumberEquals;
 
 import java.math.BigInteger;
@@ -123,8 +124,22 @@ public class RationalNumberTest {
     }
 
     @Test
+    public void divisionByZeroIsRejected() {
+        assertThrows(ArithmeticException.class,
+                () -> RationalNumber.ONE.divide(RationalNumber.ZERO));
+        assertThrows(ArithmeticException.class,
+                () -> RationalNumber.ZERO.divide(RationalNumber.ZERO));
+    }
+
+    @Test
+    public void zeroHasNoReciprocal() {
+        assertThrows(ArithmeticException.class,
+                () -> RationalNumber.ZERO.reciprocal());
+    }
+
+    @Test
     public void zeroCannotHaveNegativePower() {
-        org.junit.jupiter.api.Assertions.assertThrows(ArithmeticException.class,
+        assertThrows(ArithmeticException.class,
                 () -> RationalNumber.ZERO.pow(-1));
         assertEquals(RationalNumber.ZERO, RationalNumber.ZERO.pow(1));
     }
