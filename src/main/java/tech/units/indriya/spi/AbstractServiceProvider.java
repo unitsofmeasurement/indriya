@@ -118,7 +118,7 @@ public abstract class AbstractServiceProvider extends ServiceProvider implements
     private <T> List<T> loadServices(final Class<T> serviceType) {
         List<T> services = new ArrayList<>();
         try {
-            for (T t : ServiceLoader.load(serviceType)) {
+            for (T t : ServiceLoader.load(serviceType, getClass().getClassLoader())) {
                 services.add(t);
             }
             Collections.sort(services, SERVICE_COMPARATOR);

@@ -37,7 +37,6 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.ServiceLoader;
@@ -109,7 +108,7 @@ public final class Calculus {
      * Returns the given {@link NumberSystem} used for Number arithmetic by (class) name.
      */
     public static NumberSystem getNumberSystem(String name) {
-    	final Stream<NumberSystem> providers = ServiceLoader.load(NumberSystem.class)
+    	final Stream<NumberSystem> providers = ServiceLoader.load(NumberSystem.class, NumberSystem.class.getClassLoader())
     		                 .stream()
     		                 .map(Provider::get);
         final List<NumberSystem> systems = providers
