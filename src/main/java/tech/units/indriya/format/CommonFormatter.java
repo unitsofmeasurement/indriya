@@ -57,6 +57,7 @@ import tech.units.indriya.quantity.Quantities;
  */
 @API(status=INTERNAL)
 abstract class CommonFormatter {
+    private static final String ERR_UNIT_NOT_FOUND = "No Unit found in <%s>"; //$NON-NLS-1$
     private static final String ERR_PRIMARY_UNIT_NOT_FOUND = "The primary unit <%s> is not part of the mixed units <%s>"; //$NON-NLS-1$
     
     @SuppressWarnings({ "unchecked", "rawtypes" })
@@ -69,7 +70,7 @@ abstract class CommonFormatter {
         for (String compStr : sectionParts) {
             final String[] parts = compStr.split(delimiter);
             if (parts.length < 2) {
-                throw new IllegalArgumentException("No Unit found");
+                throw new IllegalArgumentException(String.format(ERR_UNIT_NOT_FOUND, compStr));
             } else {
                 Number num = null;
                 try {
@@ -102,7 +103,7 @@ abstract class CommonFormatter {
         final RationalNumberFormat rationalNumberFormat = RationalNumberFormat.wrap(numberFormat);
         final String[] parts = section.split(delimiter);
         if (parts.length < 2) {
-            throw new IllegalArgumentException("No Unit found");
+            throw new IllegalArgumentException(String.format(ERR_UNIT_NOT_FOUND, section));
         } else {
             for (int i=0; i < parts.length-1; i++) {
                 Number num = null;

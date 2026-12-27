@@ -48,6 +48,7 @@ import static tech.units.indriya.unit.Units.METRE;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
+import java.text.ParsePosition;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -158,6 +159,23 @@ public class MixedQuantityFormatTest {
         assertEquals(HOUR, parsed1.getUnit());
     }
     
+    @Test
+    public void testParseMixedReportsOnlyComponentMissingUnit() {
+        QuantityFormat format = SimpleQuantityFormat.getInstance("n u~:");
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> format.parse("1 h:30min:10 s"));
+        assertEquals("No Unit found in <30min>", error.getMessage());
+    }
+
+    @Test
+    public void testParseMixedReportsMissingUnitFromParsePosition() {
+        QuantityFormat format = SimpleQuantityFormat.getInstance("n u~ ");
+        String prefix = "mass: ";
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> format.parse(prefix + "75kg", new ParsePosition(prefix.length())));
+        assertEquals("No Unit found in <75kg>", error.getMessage());
+    }
+
     @Test
     public void testParseMixedSingleNumDelimLen() {
         QuantityFormat format1 = new NumberDelimiterQuantityFormat.Builder()
