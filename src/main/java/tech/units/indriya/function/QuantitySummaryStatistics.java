@@ -106,6 +106,20 @@ public class QuantitySummaryStatistics<Q extends Quantity<Q>> {
       return this;
     }
 
+    // the initial zero of an empty summary is a placeholder, it must not take part in the calculation
+    if (quantitySummary.isEmpty()) {
+      return this;
+    }
+
+    if (isEmpty()) {
+      min = quantitySummary.min;
+      max = quantitySummary.max;
+      sum = quantitySummary.sum;
+      average = quantitySummary.average;
+      count = quantitySummary.count;
+      return this;
+    }
+
     min = minFunctions.apply(min, quantitySummary.min.to(empty.getUnit()));
     max = maxFunctions.apply(max, quantitySummary.max.to(empty.getUnit()));
     sum = sum.add(quantitySummary.sum);
