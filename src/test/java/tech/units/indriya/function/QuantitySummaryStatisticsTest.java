@@ -38,8 +38,10 @@ import static tech.units.indriya.function.QuantityStreams.summarizeQuantity;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import javax.measure.Quantity;
+import javax.measure.quantity.Temperature;
 import javax.measure.quantity.Time;
 import javax.measure.spi.QuantityFactory;
 import javax.measure.spi.ServiceProvider;
@@ -166,6 +168,45 @@ public class QuantitySummaryStatisticsTest {
   }
   
   @Test
+  public void combineWithEmptyShouldNotChangeSummary() {
+    QuantitySummaryStatistics<Temperature> summary = createSummaryTemperature()
+        .combine(new QuantitySummaryStatistics<>(Units.CELSIUS));
+
+    assertSummaryTemperature(summary);
+  }
+
+  @Test
+  public void combineEmptyWithSummaryShouldAdoptSummary() {
+    QuantitySummaryStatistics<Temperature> summary = new QuantitySummaryStatistics<>(Units.CELSIUS)
+        .combine(createSummaryTemperature());
+
+    assertSummaryTemperature(summary);
+  }
+
+  @Test
+  public void combineEmptyWithEmptyShouldBeEmpty() {
+    QuantitySummaryStatistics<Time> summary = new QuantitySummaryStatistics<>(Units.DAY)
+        .combine(new QuantitySummaryStatistics<>(Units.DAY));
+
+    assertEquals(0L, summary.getCount());
+    assertNumberEquals(0, summary.getMin().getValue(), PRECISION_GOAL);
+    assertNumberEquals(0, summary.getMax().getValue(), PRECISION_GOAL);
+    assertNumberEquals(0, summary.getSum().getValue(), PRECISION_GOAL);
+    assertNumberEquals(0, summary.getAverage().getValue(), PRECISION_GOAL);
+  }
+
+  @Test
+  public void parallelSummaryOfFilteredStreamTest() {
+    // only the last 3 of 64 values pass the filter, so most partitions of the parallel stream stay empty
+    QuantitySummaryStatistics<Temperature> summary = IntStream.range(0, 64).boxed().parallel()
+        .filter(i -> i > 60)
+        .map(i -> Quantities.getQuantity(i - 41, Units.CELSIUS)) // 20, 21, 22
+        .collect(summarizeQuantity(Units.CELSIUS));
+
+    assertSummaryTemperature(summary);
+  }
+
+  @Test
   public void summaryTest() {
     List<Quantity<Time>> times = createTimes();
     QuantitySummaryStatistics<Time> summary = times.stream().collect(summarizeQuantity(Units.HOUR));
@@ -187,6 +228,23 @@ public class QuantitySummaryStatisticsTest {
     summary.accept(Quantities.getQuantity(48, Units.HOUR));
     summary.accept(Quantities.getQuantity(1440, Units.MINUTE));
     return summary;
+  }
+  
+  private static QuantitySummaryStatistics<Temperature> createSummaryTemperature() {
+    QuantitySummaryStatistics<Temperature> summary = new QuantitySummaryStatistics<>(Units.CELSIUS);
+
+    summary.accept(Quantities.getQuantity(20, Units.CELSIUS));
+    summary.accept(Quantities.getQuantity(21, Units.CELSIUS));
+    summary.accept(Quantities.getQuantity(22, Units.CELSIUS));
+    return summary;
+  }
+
+  private static void assertSummaryTemperature(QuantitySummaryStatistics<Temperature> summary) {
+    assertEquals(3L, summary.getCount());
+    assertNumberEquals(20, summary.getMin().getValue(), PRECISION_GOAL);
+    assertNumberEquals(22, summary.getMax().getValue(), PRECISION_GOAL);
+    assertNumberEquals(882.45, summary.getSum(Units.KELVIN).getValue(), PRECISION_GOAL); // 293.15 + 294.15 + 295.15
+    assertNumberEquals(21, summary.getAverage().getValue(), PRECISION_GOAL);
   }
   
   private List<Quantity<Time>> createTimes() {
